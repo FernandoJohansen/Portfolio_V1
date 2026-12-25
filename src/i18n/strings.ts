@@ -6,31 +6,44 @@ export type L = Record<Lang, string>
 /** Interface copy that isn't part of the data files. */
 export const strings = {
   nav: {
-    projects: { pt: 'projetos', en: 'projects' },
-    education: { pt: 'formação', en: 'education' },
-    contact: { pt: 'contato', en: 'contact' },
-    switchTo: { pt: 'Ver em inglês', en: 'View in Portuguese' },
+    menu: { pt: 'Menu', en: 'Menu' },
+    sound: { pt: 'Som', en: 'Sound' },
+    language: { pt: 'Idioma', en: 'Language' },
+    projetos: { pt: 'Projetos', en: 'Projects' },
+    skills: { pt: 'Habilidades', en: 'Skills' },
+    formacao: { pt: 'Formação', en: 'Education' },
+    sobre: { pt: 'Sobre e contato', en: 'About & contact' },
   },
-  hero: {
-    greeting: { pt: 'Oi, eu sou o Fernando.', en: "Hi, I'm Fernando." },
-    cta: { pt: 'Falar comigo', en: 'Get in touch' },
+  hud: {
+    discovered: { pt: 'Descoberto', en: 'Discovered' },
+    areas: { pt: 'Áreas descobertas', en: 'Areas discovered' },
+    navigate: { pt: 'navegar', en: 'navigate' },
+    choose: { pt: 'escolher projeto', en: 'choose project' },
+    rotate: { pt: 'girar o céu', en: 'turn the sky' },
+    star: { pt: 'escolher estrela', en: 'pick a star' },
+    back: { pt: 'voltar ao menu', en: 'back to menu' },
   },
   skills: {
-    command: { pt: 'pacman -Qi skills', en: 'pacman -Qi skills' },
-    title: { pt: 'Minhas habilidades', en: 'My skills' },
+    hint: {
+      pt: 'Escolha uma estrela para ver em quais projetos ela aparece.',
+      en: 'Pick a star to see which projects use it.',
+    },
+    lit: { pt: 'Estrelas acesas', en: 'Stars lit' },
+    complete: { pt: 'Constelação completa', en: 'Constellation complete' },
+    usedIn: { pt: 'Usada em', en: 'Used in' },
+    prev: { pt: 'Constelação anterior', en: 'Previous constellation' },
+    next: { pt: 'Próxima constelação', en: 'Next constellation' },
   },
   projects: {
-    command: { pt: 'ls projetos/', en: 'ls projects/' },
-    title: { pt: 'Meu trabalho', en: 'My work' },
+    source: { pt: 'Ver código no GitHub', en: 'View source on GitHub' },
   },
   education: {
-    command: { pt: 'cat formacao.log', en: 'cat education.log' },
-    file: { pt: 'formacao.log', en: 'education.log' },
-    title: { pt: 'Formação acadêmica', en: 'Education' },
+    active: { pt: 'Em andamento', en: 'In progress' },
+    done: { pt: 'Concluído', en: 'Completed' },
   },
-  contact: {
-    title: { pt: 'Vamos conversar', en: "Let's talk" },
-    subtitle: {
+  about: {
+    greeting: { pt: 'Oi, eu sou o Fernando.', en: "Hi, I'm Fernando." },
+    open: {
       pt: 'Aberto a oportunidades como AI Engineer e desenvolvedor full stack.',
       en: 'Open to opportunities as an AI Engineer and full-stack developer.',
     },

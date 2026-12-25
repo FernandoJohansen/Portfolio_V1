@@ -10,7 +10,7 @@ const options: { value: Lang; label: string }[] = [
 export default function LangToggle() {
   const { lang, setLang, t } = useLang()
   return (
-    <div className="lang-toggle" role="group" aria-label={t(strings.nav.switchTo)}>
+    <div className="lang-toggle" role="group" aria-label={t(strings.nav.language)}>
       {options.map((opt) => (
         <button
           key={opt.value}

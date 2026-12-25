@@ -41,7 +41,7 @@ export const projects: Project[] = [
     link: { label: 'Source', href: 'https://github.com/FernandoJohansen/nexus' },
   },
   {
-    title: 'Viapiana Store',
+    title: 'Carolina Viapiana - Loja Virtual',
     meta: {
       pt: 'Projeto para cliente — e-commerce em produção, 2026',
       en: 'Client project — e-commerce in production, 2026',
