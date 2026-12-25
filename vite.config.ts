@@ -4,5 +4,7 @@ import tailwindcss from '@tailwindcss/vite'
 
 // https://vite.dev/config/
 export default defineConfig({
+  // GitHub Pages serves the site from a folder named after the repository.
+  base: '/Portfolio_V1/',
   plugins: [react(), tailwindcss()],
 })
