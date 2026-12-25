@@ -9,6 +9,7 @@ export const skills: Skill[] = [
   { name: 'Python', abbr: 'Py', bg: '#FFD43B', color: '#22221a' },
   { name: 'FastAPI', abbr: 'Fa', bg: '#05998b', color: '#fff' },
   { name: 'Django', abbr: 'Dj', bg: '#0C4B33', color: '#fff' },
+  { name: 'C', abbr: 'C', bg: '#A8B9CC', color: '#1b2a3a' },
   { name: 'JavaScript', abbr: 'Js', bg: '#F7DF1E', color: '#222' },
   { name: 'TypeScript', abbr: 'Ts', bg: '#3178C6', color: '#fff' },
   { name: 'React', abbr: 'Re', bg: '#20232a', color: '#61dafb' },
