@@ -2,7 +2,6 @@ import { useEffect, useRef, type ReactNode } from 'react'
 import { play } from '../sound'
 
 const drawings: Record<string, ReactNode> = {
-  // a watching eye
   'soc-copilot': (
     <>
       <path d="M10 60Q60 12 110 60Q60 108 10 60Z" />
@@ -11,7 +10,6 @@ const drawings: Record<string, ReactNode> = {
       <path d="M60 8V24M60 96V112M28 18L36 31M92 18L84 31M28 102L36 89M92 102L84 89" />
     </>
   ),
-  // nested layers of a packet
   'packet-scope': (
     <>
       <path d="M60 8L112 60L60 112L8 60Z" />
@@ -20,7 +18,6 @@ const drawings: Record<string, ReactNode> = {
       <path d="M60 8V44M60 76V112M8 60H44M76 60H112" />
     </>
   ),
-  // connected nodes
   nexus: (
     <>
       <path d="M60 12L102 36V84L60 108L18 84V36Z" />
@@ -31,7 +28,6 @@ const drawings: Record<string, ReactNode> = {
       <circle cx="18" cy="84" r="4" />
     </>
   ),
-  // a diffuser bottle
   'carolina-viapiana-loja-virtual': (
     <>
       <path d="M48 52V42H72V52L90 68V106H30V68Z" />
@@ -39,14 +35,12 @@ const drawings: Record<string, ReactNode> = {
       <path d="M60 88L66 94L60 100L54 94Z" />
     </>
   ),
-  // a voice
   'meeting-copilot': (
     <>
       <circle cx="60" cy="60" r="50" />
       <path d="M24 52V68M36 42V78M48 28V92M60 36V84M72 22V98M84 42V78M96 52V68" />
     </>
   ),
-  // a key
   'kof-auth-api': (
     <>
       <circle cx="60" cy="32" r="22" />
@@ -56,10 +50,8 @@ const drawings: Record<string, ReactNode> = {
   ),
 }
 
-/** Copies of the drawing stacked in depth give it thickness. */
 const LAYERS = [-9, -6, -3, 0, 3, 6, 9]
 
-/** Spin the element slowly; dragging takes over and keeps its momentum on release. */
 function spin(handle: HTMLElement, solid: HTMLElement, id: string) {
   const still = window.matchMedia('(prefers-reduced-motion: reduce)')
   const IDLE = 0.022
@@ -73,7 +65,7 @@ function spin(handle: HTMLElement, solid: HTMLElement, id: string) {
   let stage: ReturnType<typeof import('../emblems3d').getStage> | null = null
   let gone = false
 
-  // Phones and desktops use different places for the emblem: only the visible one is modelled.
+  // mobile e desktop têm um emblema cada, só carrega o que aparece
   const seen = new IntersectionObserver(([entry]) => {
     if (!entry.isIntersecting || stage) return
     import('../emblems3d').then(
@@ -86,7 +78,7 @@ function spin(handle: HTMLElement, solid: HTMLElement, id: string) {
           stage = next
           handle.classList.add('modelled')
         } catch {
-          // no WebGL: the line drawing stays
+          // ignora
         }
       },
       () => {},
@@ -102,7 +94,6 @@ function spin(handle: HTMLElement, solid: HTMLElement, id: string) {
       speed += (IDLE - speed) * (1 - Math.exp(-dt / 700))
       tilt += (-8 - tilt) * (1 - Math.exp(-dt / 900))
     }
-    // Clicks as it is turned by hand or still spinning from a throw.
     const now = Math.floor(angle / 24)
     if (now !== notch && (grabbed || Math.abs(speed) > 0.07)) {
       play('ratchet', { force: Math.min(1, 0.3 + Math.abs(speed) * 1.6) })
@@ -143,7 +134,6 @@ function spin(handle: HTMLElement, solid: HTMLElement, id: string) {
   }
 }
 
-/** Object shown above a project, turning like an inspected item. Drag to rotate it. */
 export default function Emblem({ id }: { id: string }) {
   const handle = useRef<HTMLDivElement>(null)
   const solid = useRef<HTMLDivElement>(null)

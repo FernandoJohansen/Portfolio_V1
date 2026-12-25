@@ -31,7 +31,6 @@ function Detail({ project }: { project: Project }) {
   )
 }
 
-/** Inventory: list on the left, inspected item on the right. */
 export default function Projects({ sub }: { sub: string }) {
   const { t } = useLang()
   const found = projects.findIndex((p) => slug(p.title) === sub)
@@ -64,7 +63,6 @@ export default function Projects({ sub }: { sub: string }) {
               >
                 {project.title}
               </button>
-              {/* phones: the item opens in place, under its name */}
               {i === current && (
                 <div className="item inline">
                   <Detail project={project} />

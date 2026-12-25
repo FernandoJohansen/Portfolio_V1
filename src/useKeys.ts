@@ -1,6 +1,5 @@
 import { useEffect } from 'react'
 
-/** Run a handler per key name. Browser shortcuts with modifiers are left alone. */
 export function useKeys(handlers: Record<string, () => void>) {
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {

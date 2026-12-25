@@ -13,14 +13,14 @@ let effects: Effects | null = null
 try {
   enabled = localStorage.getItem(STORAGE_KEY) !== 'off'
 } catch {
-  // storage unavailable: keep the default
+  // ignora
 }
 
 const INTRO_KEY = 'intro-played'
 const intro = new Audio(introUrl)
 const quest = new Audio(questUrl)
 
-/** Clips the browser refused to play because the visitor hasn't interacted yet. */
+// o navegador bloqueia áudio antes do primeiro clique, fica na fila
 const waiting = new Set<HTMLAudioElement>()
 const GESTURES = ['pointerdown', 'pointerup', 'click', 'keydown'] as const
 
@@ -33,7 +33,7 @@ function playClip(clip: HTMLAudioElement) {
       try {
         localStorage.setItem(INTRO_KEY, 'yes')
       } catch {
-        // it will simply play again next time
+        // ignora
       }
     },
     (error: DOMException) => {
@@ -44,7 +44,7 @@ function playClip(clip: HTMLAudioElement) {
 
 for (const gesture of GESTURES) {
   const flush = () => {
-    // Empty the queue first, so press and release don't start the same clip twice.
+    // limpa a fila antes pra não tocar duas vezes
     const clips = [...waiting]
     waiting.clear()
     clips.forEach(playClip)
@@ -56,17 +56,15 @@ for (const gesture of GESTURES) {
   window.addEventListener(gesture, flush, { capture: true })
 }
 
-/** Greeting for the first time someone opens the site in this browser. */
 export function playIntro() {
   try {
     if (localStorage.getItem(INTRO_KEY)) return
   } catch {
-    // storage unavailable: treat it as a first visit
+    // ignora
   }
   playClip(intro)
 }
 
-/** An area was entered for the first time. Quieter while the greeting is still speaking. */
 export function playDiscovery() {
   quest.volume = intro.paused && !waiting.has(intro) ? 0.4 : 0.2
   playClip(quest)
@@ -76,13 +74,11 @@ function start() {
   if (ctx) return
   ctx = new AudioContext()
   const master = new GainNode(ctx, { gain: 0.6 })
-  // Keeps many simultaneous sounds from distorting.
   master.connect(new DynamicsCompressorNode(ctx, { threshold: -14, ratio: 5 })).connect(ctx.destination)
   effects = createEffects(ctx, master)
   const audio = ctx
   const queue = createAmbience(audio, master)
   queue(audio.currentTime + 4)
-  // The audio clock stops while suspended, so nothing piles up in the meantime.
   window.setInterval(() => queue(audio.currentTime + 4), 1000)
 }
 
@@ -90,7 +86,6 @@ const lastPlayed = new Map<string, number>()
 
 export function play(cue: keyof Effects, shape: Shape = {}) {
   if (!enabled) return
-  // Hovering is not a gesture: the browser keeps audio locked until the first click or key.
   if (cue === 'hover' && !effects) return
   start()
   if (!ctx || !effects) return
@@ -101,7 +96,6 @@ export function play(cue: keyof Effects, shape: Shape = {}) {
   effects[cue](shape)
 }
 
-/** Everything clickable answers the mouse, from the side of the screen where it is. */
 function listenToPage() {
   const panOf = (el: Element) => {
     const box = el.getBoundingClientRect()
@@ -113,7 +107,6 @@ function listenToPage() {
     const el = find(e)
     if (el === over) return
     over = el
-    // Stars ring with their own note instead; see Skills.
     if (!el || e.pointerType !== 'mouse' || el.classList.contains('star')) return
     play('hover', { pan: panOf(el) })
   })
@@ -131,7 +124,7 @@ export function toggleSound() {
   try {
     localStorage.setItem(STORAGE_KEY, enabled ? 'on' : 'off')
   } catch {
-    // not persisting is fine
+    // ignora
   }
   if (enabled) play('open')
   else {

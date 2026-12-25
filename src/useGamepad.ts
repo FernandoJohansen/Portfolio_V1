@@ -1,6 +1,6 @@
 import { useEffect } from 'react'
 
-/** Standard mapping: button index -> the key it stands for. */
+// botão do controle -> tecla
 const buttons: [number, string][] = [
   [12, 'ArrowUp'],
   [13, 'ArrowDown'],
@@ -20,7 +20,6 @@ function pressedKeys(pad: Gamepad) {
   return keys
 }
 
-/** Lets a controller drive the same shortcuts as the keyboard. Idle until one is connected. */
 export function useGamepad() {
   useEffect(() => {
     let frame = 0

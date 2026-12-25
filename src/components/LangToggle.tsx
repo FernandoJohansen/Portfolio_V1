@@ -6,7 +6,6 @@ const options: { value: Lang; label: string }[] = [
   { value: 'en', label: 'EN' },
 ]
 
-/** Two-state PT / EN switch shown in the header. */
 export default function LangToggle() {
   const { lang, setLang, t } = useLang()
   return (

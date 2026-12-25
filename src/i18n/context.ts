@@ -4,7 +4,6 @@ import type { L, Lang } from './strings'
 export interface LangContextValue {
   lang: Lang
   setLang: (lang: Lang) => void
-  /** Pick the current language's version of a bilingual string. */
   t: (text: L) => string
 }
 

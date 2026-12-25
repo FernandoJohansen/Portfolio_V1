@@ -27,7 +27,7 @@ export default function App() {
   useKeys(keys)
   useGamepad()
 
-  // Move focus to the new screen's title, but never on the first load.
+  // foco vai pro título da tela nova, menos no primeiro load
   useEffect(() => {
     if (shown.current === screen) return
     shown.current = screen

@@ -4,7 +4,7 @@ import tailwindcss from '@tailwindcss/vite'
 
 // https://vite.dev/config/
 export default defineConfig({
-  // Relative, because Vercel serves the site from the root and GitHub Pages from a folder.
+  // vercel usa a raiz e o github pages uma pasta
   base: './',
   plugins: [react(), tailwindcss()],
 })

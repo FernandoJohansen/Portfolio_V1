@@ -1,14 +1,8 @@
 import type { ReactNode } from 'react'
 
-/*
- * Engravings revealed behind each constellation. They share the 100 x 100 space
- * of the stars in data/constellations.ts, so a star sits on the matching detail.
- */
-
 const n = (v: number) => v.toFixed(2)
 const range = (count: number) => Array.from({ length: count }, (_, i) => i)
 
-/** Deterministic random numbers: the drawing is identical on every visit. */
 function seeded(seed: number) {
   let s = seed
   return () => {
@@ -17,7 +11,6 @@ function seeded(seed: number) {
   }
 }
 
-/** Draws a half and its reflection around the vertical axis. */
 function Mirrored({ children }: { children: ReactNode }) {
   return (
     <>
@@ -27,7 +20,6 @@ function Mirrored({ children }: { children: ReactNode }) {
   )
 }
 
-/* ---------- AI: the all-seeing eye ---------- */
 const iris = range(64)
   .map((i) => {
     const a = (i / 64) * Math.PI * 2
@@ -38,7 +30,6 @@ const iris = range(64)
   })
   .join('')
 
-/** Lashes and rays leave the lids, following their curve. */
 const rays = range(25)
   .map((i) => {
     const t = (i + 1) / 26
@@ -67,7 +58,6 @@ const eye = (
   </>
 )
 
-/* ---------- Backend and languages: the great tree ---------- */
 const crown = (() => {
   const lobes = 17
   const at = (i: number) => {
@@ -120,9 +110,7 @@ const tree = (
   </>
 )
 
-/* ---------- Frontend: the stained glass window ---------- */
 const ARCH = 'M20 90V46C20 26 34 12 50 5C66 12 80 26 80 46V90Z'
-/** Petals of the rose, then the small rounds between their tips. */
 const petals = range(8).map((i) => {
   const point = (turn: number, r: number) => {
     const a = ((i + turn) / 8) * Math.PI * 2 - Math.PI / 2
@@ -135,7 +123,6 @@ const petals = range(8).map((i) => {
 })
 const lancet = (c: number, w: number, foot: number, spring: number, tip: number) =>
   `M${c - w} ${foot}V${spring}C${c - w} ${spring - 5} ${c - w / 2} ${tip + 3} ${c} ${tip}C${c + w / 2} ${tip + 3} ${c + w} ${spring - 5} ${c + w} ${spring}V${foot}Z`
-/** Diamond leading, kept inside each light. */
 const leading = [30, 50, 70]
   .flatMap((c) =>
     range(4).map((i) => {
@@ -186,7 +173,6 @@ const stainedGlass = (
   </>
 )
 
-/* ---------- Security and systems: the shield ---------- */
 const half = (k: number) => {
   const p = (x: number, y: number) => `${n(50 + (x - 50) * k)} ${n(48 + (y - 48) * k)}`
   return `M${p(50, 8)}C${p(60, 14)} ${p(72, 17)} ${p(82, 15)}C${p(85, 45)} ${p(78, 72)} ${p(50, 88)}`
@@ -208,12 +194,10 @@ const shield = (
       {rivets.map((r) => (
         <ellipse key={r.y} cx={n(r.x)} cy={n(r.y)} rx="0.9" ry="1" />
       ))}
-      {/* engraved lozenge and chevrons in each half */}
       <path d="M67 38L74 50L67 62L60 50Z" />
       <path className="fine" d="M67 42L71.700 50L67 58L62.300 50ZM67 46.500L69 50L67 53.500L65 50Z" />
       <path className="fine" d="M58 66L66 71M58 69.500L64.500 73.500M58 73L62.500 76" />
       <path className="fine" d="M60 24L77 21M60 26.500L77 23.500M60 29L68 27.500" />
-      {/* sword, half of it */}
       <path className="body" d="M50 37H54V68L50 79Z" />
       <path d="M50 20C52.500 20 53 23 51.500 24.500V33H61C62.500 33 62.500 37 61 37H54V68L50 79" />
       <path className="fine" d="M51.200 39V72M50 26.500H51.500M50 28.500H51.500M50 30.500H51.500" />

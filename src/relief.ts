@@ -1,13 +1,8 @@
-/*
- * Turns the line engravings into lit reliefs. Each drawing is rasterised once into a
- * height map; a fragment shader then shades it every frame under a moving light.
- */
+// desenho vira height map e o shader ilumina
 
-/** Space around the drawing, in percent of its size, where its shadow can fall. */
 export const MARGIN = 8
 const SIZE = 512
 
-/** Draw the engraving with the given style and return one channel, 0 to 1. */
 async function raster(markup: string, style: string) {
   const box = `${-MARGIN} ${-MARGIN} ${100 + MARGIN * 2} ${100 + MARGIN * 2}`
   const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="${SIZE}" height="${SIZE}" viewBox="${box}" preserveAspectRatio="none"><style>${style}</style>${markup}</svg>`
@@ -26,7 +21,7 @@ async function raster(markup: string, style: string) {
 
 const maps = new Map<string, Promise<Float32Array>>()
 
-/** Texels are: height, coverage, surrounding height (for occlusion), raised lines. */
+// r altura, g cobertura, b altura em volta, a linhas
 async function buildMap(markup: string) {
   const solid = await raster(markup, '*{fill:none;stroke:none}.body{fill:#fff;fill-opacity:.42}')
   const lines = await raster(
@@ -76,7 +71,6 @@ float surface(vec2 p) {
   vec2 q = vec2(p.x * aspect, p.y);
   return texture(map, p).r + (grain(q * 90.) + grain(q * 210.) * .5) * .006;
 }
-/* How much of the light at a point survives the relief standing in its way. */
 float visibility(vec2 p, float h, vec2 to, float rise) {
   float blocked = 0.;
   float jitter = hash(gl_FragCoord.xy);
@@ -84,7 +78,6 @@ float visibility(vec2 p, float h, vec2 to, float rise) {
     float t = (float(i) + .3 + jitter * .7) / 16. * .2;
     vec2 at = p + vec2(to.x / aspect, to.y) * t;
     float over = texture(map, at).r * .3 - (h * .3 + t * rise) - .004;
-    // Softer and fainter the further the shadow falls.
     blocked = max(blocked, over / (t * .5 + .012) * (1. - t / .2));
   }
   return 1. - clamp(blocked, 0., 1.);
@@ -137,7 +130,6 @@ async function compile(gl: WebGL2RenderingContext) {
     gl.attachShader(program, shader)
   }
   gl.linkProgram(program)
-  // Where supported, wait for the driver without blocking the page.
   const parallel = gl.getExtension('KHR_parallel_shader_compile')
   while (parallel && !gl.isContextLost() && !gl.getProgramParameter(program, parallel.COMPLETION_STATUS_KHR)) {
     await new Promise((resolve) => setTimeout(resolve, 16))
@@ -149,14 +141,11 @@ async function compile(gl: WebGL2RenderingContext) {
 
 export interface ReliefState {
   active: boolean
-  /** Selected star in percent of the drawing, which then gives off light of its own. */
   star: { x: number; y: number } | null
 }
 
-/** Where a drawing coordinate (0 to 100) falls in the padded canvas (0 to 1). */
 const place = (v: number) => (v + MARGIN) / (100 + MARGIN * 2)
 
-/** Start lighting a drawing inside `host`. Does nothing where WebGL 2 is missing. */
 export function startRelief(
   host: HTMLElement,
   id: string,
@@ -224,7 +213,6 @@ export function startRelief(
       }
       const aspect = width / height
 
-      // The light follows the pointer; left alone, it circles the drawing.
       const orbit = still.matches ? 3.9 : time * 0.00055
       let x = 0.5 + Math.cos(orbit) * 0.42
       let y = 0.42 + Math.sin(orbit * 1.3) * 0.36
@@ -242,7 +230,6 @@ export function startRelief(
       }
       star.power += ((picked ? 1 : 0) - star.power) * (1 - Math.exp(-dt / 260))
 
-      // A slight flicker, like a torch.
       const flicker = still.matches ? 1 : 1 + 0.05 * Math.sin(time * 0.011) * Math.sin(time * 0.0047)
       gl.uniform1f(u.aspect, aspect)
       gl.uniform1f(u.power, power)
@@ -262,7 +249,6 @@ export function startRelief(
       maps.set(id, map)
     }
     map.then(run, () => {
-      // No height map: the plain engraving stays visible.
       maps.delete(id)
     })
   }

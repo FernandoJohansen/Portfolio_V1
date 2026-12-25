@@ -1,9 +1,7 @@
 export type Lang = 'pt' | 'en'
 
-/** A piece of text available in both languages. */
 export type L = Record<Lang, string>
 
-/** Interface copy that isn't part of the data files. */
 export const strings = {
   nav: {
     menu: { pt: 'Menu', en: 'Menu' },

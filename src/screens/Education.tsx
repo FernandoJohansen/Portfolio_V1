@@ -22,7 +22,6 @@ function Quests({ title, entries }: { title: L; entries: EducationEntry[] }) {
   )
 }
 
-/** Quest journal: active first, completed below. */
 export default function Education() {
   const { t } = useLang()
   return (

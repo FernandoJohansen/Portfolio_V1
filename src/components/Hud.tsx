@@ -12,7 +12,6 @@ const hints: Record<Screen, [string, L][]> = {
   sobre: [['Esc', back]],
 }
 
-/** Bottom bar: who this is, how much was explored, and the keys that work here. */
 export default function Hud({ route }: { route: Route }) {
   const { t } = useLang()
   const found = route.discovered.length

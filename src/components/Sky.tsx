@@ -2,7 +2,6 @@ import { useEffect, useRef } from 'react'
 
 type Point = readonly [number, number]
 
-/** Small deterministic generator, so the mountains look the same on every visit. */
 function seeded(seed: number) {
   let s = seed
   return () => {
@@ -11,7 +10,6 @@ function seeded(seed: number) {
   }
 }
 
-/** Midpoint displacement ridge, as an SVG path in a 1024 x 300 box. */
 function ridge(seed: number, base: number, height: number) {
   const rand = seeded(seed)
   let points = [base, base - height * 0.6, base]
@@ -32,13 +30,8 @@ function ridge(seed: number, base: number, height: number) {
 
 const ridges = [ridge(11, 150, 170), ridge(29, 205, 130), ridge(83, 255, 80)]
 
-/** How far each mountain layer follows the camera, far to near. */
 const DEPTH = [0.25, 0.55, 1]
 
-/**
- * One loop moves everything behind the interface: the camera eases towards the
- * current screen, the pointer adds a small tilt, and stars and snow are redrawn.
- */
 function runScene(sky: HTMLElement, target: { current: Point }) {
   const canvas = sky.querySelector('canvas')
   const ctx = canvas?.getContext('2d')
@@ -85,7 +78,6 @@ function runScene(sky: HTMLElement, target: { current: Point }) {
 
     layers.forEach((layer, i) => {
       const x = -(cam.x * 5 + cam.px * 1.1) * DEPTH[i]
-      // Looking up at the sky drops the mountains out of view; looking down raises them.
       const y = cam.y < 0 ? -cam.y * (70 + 45 * DEPTH[i]) : -cam.y * 16 * DEPTH[i]
       layer.style.transform = `translate3d(${x}%, ${y - cam.py * 2 * DEPTH[i]}%, 0)`
     })
@@ -143,7 +135,6 @@ function runScene(sky: HTMLElement, target: { current: Point }) {
   }
 }
 
-/** Fixed backdrop: stars, coloured nebula, mountains, mist and snow. */
 export default function Sky({ glow, place }: { glow: string; place: Point }) {
   const ref = useRef<HTMLDivElement>(null)
   const target = useRef(place)

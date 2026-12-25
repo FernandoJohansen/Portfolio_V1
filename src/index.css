@@ -1,7 +1,5 @@
 @import "tailwindcss";
 
-/* Futura Condensed when the visitor has it (it ships with macOS). Everyone else gets
-   Beacon Condensed: Jost, an open Futura revival, narrowed. Licence in assets/fonts/OFL.txt. */
 @font-face {
   font-family: 'Menu';
   font-weight: 400 500;
@@ -48,7 +46,7 @@ a:focus-visible, button:focus-visible { outline: 1px solid var(--ink); outline-o
 .game { min-height: 100dvh; display: grid; grid-template-rows: auto 1fr auto; }
 main { min-width: 0; display: grid; align-items: center; view-transition-name: screen; }
 
-/* ---------- camera travel between screens ---------- */
+/* transição entre telas */
 ::view-transition-group(root), ::view-transition-old(root), ::view-transition-new(root) { animation: none; }
 ::view-transition-old(root) { display: none; }
 ::view-transition-group(screen) { animation: none; }
@@ -59,7 +57,7 @@ main { min-width: 0; display: grid; align-items: center; view-transition-name: s
 @keyframes leave { to { opacity: 0; transform: translate(calc(var(--dx, 0) * -22vw), calc(var(--dy, 0) * -26vh)) scale(0.94); } }
 @keyframes enter { from { opacity: 0; transform: translate(calc(var(--dx, 0) * 26vw), calc(var(--dy, 0) * 30vh)) scale(0.96); } }
 
-/* ---------- backdrop ---------- */
+/* fundo */
 .sky { position: fixed; inset: 0; z-index: -1; overflow: hidden; background: var(--bg); }
 .sky > * { position: absolute; }
 .sky canvas { inset: 0; width: 100%; height: 100%; }
@@ -89,7 +87,7 @@ main { min-width: 0; display: grid; align-items: center; view-transition-name: s
 .night .nebula { opacity: 0.6; }
 .night .mist { opacity: 0; }
 
-/* ---------- top and bottom bars ---------- */
+/* barras */
 header { display: flex; align-items: center; min-height: 64px; padding: 12px 28px; }
 .back { font-size: 18px; text-decoration: none; padding: 8px 0; }
 .back:hover { text-decoration: underline; }
@@ -141,7 +139,7 @@ kbd { font: inherit; color: var(--ink); border: 1px solid var(--line); padding: 
 .toast small { display: block; font-size: 15px; color: var(--muted); }
 @keyframes discover { 0%, 100% { opacity: 0; } 18%, 72% { opacity: 1; } }
 
-/* ---------- cross menu ---------- */
+/* menu */
 .portrait {
   width: 132px;
   height: 132px;
@@ -201,7 +199,7 @@ kbd { font: inherit; color: var(--ink); border: 1px solid var(--line); padding: 
 .way-projetos:hover::before { translate: 5px 0; }
 .way-sobre:hover::before { translate: -5px 0; }
 
-/* ---------- inventory ---------- */
+/* projetos */
 .inventory { align-self: stretch; display: grid; grid-template-columns: minmax(280px, 380px) 1fr; }
 .inventory-list { background: var(--panel); border: solid var(--line); border-width: 1px 1px 0 0; padding: 28px 0; }
 .inventory-list h1 { font-size: 34px; font-weight: 400; line-height: 1.2; padding: 0 28px 16px; }
@@ -244,7 +242,7 @@ kbd { font: inherit; color: var(--ink); border: 1px solid var(--line); padding: 
 .action { display: inline-block; margin: 22px 0 6px; padding: 9px 24px; border: 1px solid var(--ink); text-decoration: none; transition: background 0.2s, color 0.2s; }
 .action:hover { background: var(--ink); color: var(--bg); }
 
-/* ---------- constellations ---------- */
+/* habilidades */
 .heavens { --w: 62%; overflow: hidden; display: flex; flex-direction: column; align-self: stretch; }
 .orbit {
   flex: 1;
@@ -262,13 +260,11 @@ kbd { font: inherit; color: var(--ink); border: 1px solid var(--line); padding: 
 .constellation { container-type: size; position: relative; flex: 0 0 var(--w); opacity: 0.22; transition: opacity 0.9s; }
 .constellation.current { opacity: 1; }
 .constellation svg { position: absolute; inset: 0; width: 100%; height: 100%; }
-/* Lit relief, drawn by relief.ts. The inset matches its MARGIN. */
 .relief { position: absolute; inset: -8%; pointer-events: none; }
 .relief canvas { display: block; width: 100%; height: 100%; }
 .lit-up .art .body { stroke: none; fill: none; }
 .constellation.current .lit-up .art { opacity: 0.3; }
 
-/* Engraving that surfaces when the sky stops on a constellation. */
 .art {
   overflow: visible;
   fill: none;
@@ -320,14 +316,13 @@ kbd { font: inherit; color: var(--ink); border: 1px solid var(--line); padding: 
 .star-info strong { color: var(--ink); font-size: 20px; font-weight: 500; }
 .star-info a { color: var(--ink); }
 
-/* All stars rung: the lines burn gold and one flash runs through the drawing. */
 .complete line { stroke: #ffdf9e; stroke-opacity: 0.95; stroke-width: 2; }
 .complete .star::before { background: #ffe9bd; }
 .complete .relief { animation: ignite 2.2s ease-out; }
 @keyframes ignite { 12% { filter: brightness(2.3) drop-shadow(0 0 26px rgb(255 220 150 / 0.8)); } 100% { filter: brightness(1) drop-shadow(0 0 0 transparent); } }
 .tally { font-size: 15px; font-variant-numeric: tabular-nums; }
 
-/* ---------- journal ---------- */
+/* formação */
 .journal { width: min(760px, calc(100% - 40px)); margin: 20px auto; padding: 36px 44px 44px; background: var(--panel); border: 1px solid var(--line); }
 .journal h1 { font-size: 38px; font-weight: 400; line-height: 1.2; }
 .journal h2 { margin: 26px 0 6px; padding-bottom: 6px; border-bottom: 1px solid var(--line); color: var(--muted); font-size: 18px; font-weight: 400; }
@@ -337,7 +332,7 @@ kbd { font: inherit; color: var(--ink); border: 1px solid var(--line); padding: 
 .quest h3 { font-size: 22px; font-weight: 400; line-height: 1.35; }
 .quest p { color: var(--muted); }
 
-/* ---------- about ---------- */
+/* sobre */
 .about { display: grid; grid-template-columns: auto minmax(0, 560px); align-items: center; justify-content: center; gap: 64px; padding: 24px 28px; }
 .about h1 { font-size: 40px; font-weight: 400; line-height: 1.2; margin-bottom: 14px; }
 .about b { font-weight: 600; }

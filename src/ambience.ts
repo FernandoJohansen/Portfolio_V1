@@ -1,4 +1,4 @@
-/** Slow chords in D minor, as frequencies in Hz. */
+// acordes em ré menor (Hz)
 const CHORDS = [
   [73.42, 146.83, 220, 349.23],
   [58.27, 146.83, 233.08, 349.23],
@@ -6,22 +6,15 @@ const CHORDS = [
   [65.41, 130.81, 196, 329.63],
 ]
 const CHORD_SECONDS = 14
-/** Overall level: audible, but under the voice clip and the discovery sound. */
 const VOLUME = 1.7
-/** Notes that sit well over every chord above. */
 const NOTES = [440, 523.25, 587.33, 698.46, 880]
 
-/**
- * Original background sound, generated live: wind, long chords and a few distant notes.
- * Returns a function that queues the music up to a given time of the audio clock.
- */
 export function createAmbience(audio: BaseAudioContext, out: AudioNode) {
   const bus = new GainNode(audio, { gain: 0 })
   bus.gain.setValueAtTime(0, audio.currentTime)
   bus.gain.linearRampToValueAtTime(VOLUME, audio.currentTime + 5)
   bus.connect(out)
 
-  // Wind: filtered noise whose colour drifts, so the loop is never noticed.
   const buffer = audio.createBuffer(1, audio.sampleRate * 7, audio.sampleRate)
   const data = buffer.getChannelData(0)
   for (let i = 0; i < data.length; i++) data[i] = Math.random() * 2 - 1
@@ -35,7 +28,6 @@ export function createAmbience(audio: BaseAudioContext, out: AudioNode) {
   noise.connect(filter).connect(new GainNode(audio, { gain: 0.05 })).connect(bus)
   noise.start()
 
-  // Echo that makes the notes feel far away.
   const echo = new DelayNode(audio, { delayTime: 0.62, maxDelayTime: 1 })
   const feedback = new GainNode(audio, { gain: 0.5 })
   echo.connect(feedback).connect(echo)
@@ -68,7 +60,6 @@ export function createAmbience(audio: BaseAudioContext, out: AudioNode) {
   return (until: number) => {
     while (next < until) {
       for (const frequency of CHORDS[step % CHORDS.length]) {
-        // Chords overlap, so one melts into the next.
         voice(frequency, next, 5, CHORD_SECONDS + 6, 0.016, 'triangle', [warm])
       }
       for (let i = 0; i < 2; i++) {

@@ -2,7 +2,6 @@ import { strings } from '../i18n/strings'
 import { useLang } from '../i18n/context'
 import { toggleSound, useSound } from '../sound'
 
-/** Sound is on by default; the choice is remembered. */
 export default function SoundToggle() {
   const { t } = useLang()
   const on = useSound()

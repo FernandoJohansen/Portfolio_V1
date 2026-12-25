@@ -1,19 +1,11 @@
-/*
- * Interface sound effects, all synthesised: stone, metal, air and bells in a large hall.
- */
-
 export interface Shape {
-  /** Position between the ears, -1 to 1. */
   pan?: number
-  /** Frequency multiplier. */
   pitch?: number
-  /** Loudness multiplier. */
   force?: number
 }
 
-/** D minor pentatonic over three octaves, so any order of stars sounds like a melody. */
+// pentatônica de ré menor, qualquer ordem soa bem
 const SCALE = [0, 3, 5, 7, 10]
-/** Height on screen (0 bottom, 1 top) to a note of the scale, in Hz. */
 export function noteAt(height: number) {
   const step = Math.round(Math.max(0, Math.min(1, height)) * 13)
   return 220 * 2 ** ((5 + SCALE[step % 5] + 12 * Math.floor(step / 5)) / 12)
@@ -24,7 +16,6 @@ export function createEffects(audio: BaseAudioContext, out: AudioNode) {
   const grains = noise.getChannelData(0)
   for (let i = 0; i < grains.length; i++) grains[i] = Math.random() * 2 - 1
 
-  // The hall: noise fading over 2.6 s, different in each ear.
   const impulse = audio.createBuffer(2, Math.round(audio.sampleRate * 2.6), audio.sampleRate)
   for (const side of [0, 1]) {
     const data = impulse.getChannelData(side)
@@ -38,7 +29,6 @@ export function createEffects(audio: BaseAudioContext, out: AudioNode) {
     .connect(new GainNode(audio, { gain: 0.5 }))
     .connect(out)
 
-  /** A place to play into: panned, partly dry, partly through the hall. */
   const spot = (pan: number, echo: number) => {
     const panner = new StereoPannerNode(audio, { pan: Math.max(-1, Math.min(1, pan)) })
     panner.connect(out)
@@ -87,7 +77,6 @@ export function createEffects(audio: BaseAudioContext, out: AudioNode) {
     source.start(at, Math.random() * 1.5)
     source.stop(at + length)
   }
-  /** Struck metal: partials that are not whole multiples, the high ones dying first. */
   const bell = (to: AudioNode, frequency: number, delay: number, length: number, volume: number) => {
     const partials = [[1, 1, 1], [2.01, 0.42, 0.7], [2.99, 0.2, 0.45], [5.42, 0.1, 0.22]]
     for (const [ratio, level, life] of partials) {
@@ -95,7 +84,6 @@ export function createEffects(audio: BaseAudioContext, out: AudioNode) {
       tone(to, [f, f], delay, 0.004, length * life, volume * level)
     }
   }
-  /** Tiny changes keep repeated sounds from feeling mechanical. */
   const vary = (amount: number) => 1 + (Math.random() - 0.5) * amount
 
   return {
@@ -115,7 +103,6 @@ export function createEffects(audio: BaseAudioContext, out: AudioNode) {
       air(to, [1900 * pitch, 700 * pitch], 2, 0, 0.003, 0.07, 0.24)
       tone(to, [300 * pitch, 190 * pitch], 0, 0.003, 0.11, 0.16, 'triangle')
     },
-    /** End of a list: nothing further that way. */
     stop({ pan = -0.4 }: Shape) {
       const to = spot(pan, 0.1)
       tone(to, [105, 58], 0, 0.004, 0.17, 0.34)
@@ -135,7 +122,6 @@ export function createEffects(audio: BaseAudioContext, out: AudioNode) {
       tone(to, [72, 38], 0.2, 0.006, 0.6, 0.5)
       air(to, [400, 110], 0.8, 0.2, 0.004, 0.16, 0.26)
     },
-    /** The sky turning to another constellation: wind crossing from ear to ear. */
     turn({ pan = 1 }: Shape) {
       const at = audio.currentTime
       const to = spot(pan * 0.9, 0.5)
@@ -148,14 +134,12 @@ export function createEffects(audio: BaseAudioContext, out: AudioNode) {
     star({ pan = 0, pitch = 440, force = 1 }: Shape) {
       bell(spot(pan, 0.9), pitch, 0, 1.1 + force * 1.5, 0.16 * force)
     },
-    /** Every star of a constellation has been touched. */
     complete() {
       const notes = [146.83, 220, 293.66, 349.23, 440, 587.33, 880]
       notes.forEach((f, i) => bell(spot((i % 2 ? 0.5 : -0.5) * (i / 6), 1), f, i * 0.085, 3.6, 0.085))
       tone(spot(0, 0.6), [73.42, 73.42], 0.1, 0.5, 3.4, 0.36)
       air(spot(0, 0.8), [900, 5200], 0.8, 0, 0.7, 1.8, 0.06)
     },
-    /** A heavy object clicking round as it is turned by hand. */
     ratchet({ pan = 0.4, force = 1 }: Shape) {
       const to = spot(pan, 0.2)
       air(to, [3100 * vary(0.2), 1500], 4, 0, 0.002, 0.035, 0.32 * force)
@@ -166,7 +150,6 @@ export function createEffects(audio: BaseAudioContext, out: AudioNode) {
       tone(to, [130, 88], 0, 0.004, 0.16, 0.3)
       bell(to, 740 * vary(0.05), 0, 0.6, 0.03)
     },
-    /** Leaving for GitHub, LinkedIn or email. */
     confirm({ pan = 0 }: Shape) {
       const to = spot(pan, 0.7)
       bell(to, 587.33, 0, 1.4, 0.1)

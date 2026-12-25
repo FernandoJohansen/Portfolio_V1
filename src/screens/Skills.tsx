@@ -11,7 +11,6 @@ import { select } from '../router'
 import { play } from '../sound'
 import { useKeys } from '../useKeys'
 
-/** Each star has its own note: higher on screen, higher in pitch. */
 function ring(star: Star, force: number) {
   play('star', { pitch: noteAt(1 - star.y / 100), pan: (star.x / 50 - 1) * 0.7, force })
 }
@@ -19,7 +18,6 @@ function ring(star: Star, force: number) {
 export default function Skills({ sub }: { sub: string }) {
   const { t } = useLang()
   const [picked, setPicked] = useState('')
-  /** Stars rung so far, as "constellation/star". Ringing a whole constellation completes it. */
   const [rung, setRung] = useState<ReadonlySet<string>>(new Set())
   const index = Math.max(0, constellations.findIndex((c) => c.id === sub))
   const current = constellations[index]
@@ -59,7 +57,6 @@ export default function Skills({ sub }: { sub: string }) {
   }, [current, picked, pick, turn])
   useKeys(keys)
 
-  // Dragging sideways turns the sky. A press that barely moves is still a click on a star.
   const orbit = useRef<HTMLDivElement>(null)
   const grab = useRef<{ x: number; moving: boolean } | null>(null)
   const onDown = (e: PointerEvent) => {

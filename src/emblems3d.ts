@@ -1,16 +1,12 @@
 import * as THREE from 'three'
 import { RoomEnvironment } from 'three/examples/jsm/environments/RoomEnvironment.js'
 
-/*
- * Solid versions of the project emblems. One renderer is shared by every project and
- * its canvas moves to whichever emblem is on screen. Loaded on demand by Emblem.tsx.
- */
+// emblemas 3D dos projetos, um renderer só pra todos
 
 type Model = { root: THREE.Object3D; update?: (seconds: number) => void }
 
 const V = (x: number, y: number, z = 0) => new THREE.Vector3(x, y, z)
 
-/** Mottled grey texture that breaks up reflections like hand-worked metal. */
 function hammered() {
   const size = 128
   const canvas = document.createElement('canvas')
@@ -33,7 +29,6 @@ function hammered() {
   return texture
 }
 
-/** One cool grey for everything: the parts differ only in how light they are. */
 function createMaterials() {
   const bumpMap = hammered()
   const metal = (color: number, roughness: number) =>
@@ -43,7 +38,6 @@ function createMaterials() {
     steel: metal(0x9ba1a6, 0.26),
     iron: metal(0x565a5e, 0.46),
     wood: new THREE.MeshStandardMaterial({ color: 0x74787c, roughness: 0.75, bumpMap }),
-    /** Cut stone lit from inside. */
     gem: (glow = 0.12) =>
       new THREE.MeshPhysicalMaterial({
         color: 0x9da3a8,
@@ -83,7 +77,6 @@ const ring = (radius: number, thickness: number, material: THREE.Material, at?: 
 const ball = (radius: number, material: THREE.Material, at?: THREE.Vector3) =>
   mesh(new THREE.SphereGeometry(radius, 28, 20), material, at)
 
-/** Metal frame along the edges of a polyhedron, with a joint on every corner. */
 function frame(
   shape: THREE.BufferGeometry,
   bars: THREE.Material,
@@ -102,7 +95,6 @@ function frame(
   return group
 }
 
-/** A few characters, to be drawn on a sprite so they always face the viewer. */
 function textLabel(text: string) {
   const canvas = document.createElement('canvas')
   canvas.width = 96
@@ -120,18 +112,16 @@ function textLabel(text: string) {
   return texture
 }
 
-/** Bytes streaming from the centre out through the eight faces of an octahedron. */
 function byteStream() {
   const PER_FACE = 5
   const group = new THREE.Group()
-  // The start of an Ethernet frame carrying IPv4.
+  // começo de um pacote IPv4
   const labels = ['08', '00', '45', '3C', '1F', 'A6', '40', '06', 'C0', 'A8', '01', 'FF'].map(textLabel)
   const bytes = Array.from({ length: 8 * PER_FACE }, (_, i) => {
     const face = i % 8
     const lane = Math.floor(i / 8)
     const material = new THREE.SpriteMaterial({ color: 0xe8ecef, transparent: true, depthWrite: false })
     const sprite = new THREE.Sprite(material)
-    // Fan out a little around the middle of the face.
     const turn = i * 2.4
     const to = V(
       (face & 1 ? 1 : -1) + Math.cos(turn) * 0.38,
@@ -145,7 +135,6 @@ function byteStream() {
     bytes.forEach(({ sprite, material, to, shift }, i) => {
       const trip = t * 0.24 + shift
       const k = trip % 1
-      // A different byte leaves on every trip.
       material.map = labels[(i * 5 + Math.floor(trip)) % labels.length]
       material.opacity = Math.min(1, k * 5) * Math.min(1, (1 - k) * 2.6)
       sprite.position.copy(to).multiplyScalar(0.3 + k * 1.2)
@@ -156,17 +145,14 @@ function byteStream() {
   return { group, update }
 }
 
-/** Files around the eye: name and corner. */
 const LOGS = [
   ['auth.log', -1, 1],
   ['nginx.log', 1, 1],
   ['dns.log', -1, -1],
   ['sshd.log', 1, -1],
 ] as const
-/** How far the eye turns, across and up, to look at a file in a corner. */
 const LOOK = [0.9, 0.7]
 
-/** Scent rising from the reeds in wavy threads, made of pieces of code. */
 function codeScent() {
   const THREADS = 4
   const PER_THREAD = 11
@@ -187,7 +173,6 @@ function codeScent() {
       const k = trip % 1
       material.map = labels[(i * 5 + Math.floor(trip) * 3) % labels.length]
       material.opacity = Math.min(1, k * 7) * (1 - k) ** 0.8
-      // Threads leave the reeds close together, then curl wider as they thin out.
       const around = (thread / THREADS) * Math.PI * 2 + 0.6
       const curl = k * 6.5 - t * 0.7 + thread * 1.9
       const wide = 0.03 + k * 0.2
@@ -204,7 +189,7 @@ function codeScent() {
   return { group, update }
 }
 
-/** What gets noted down in the meeting, in both languages of the page. */
+// palavras que saem do bla bla bla (pt, en)
 const NOTES = [
   ['prazo', 'deadline'],
   ['decisão', 'decision'],
@@ -214,7 +199,6 @@ const NOTES = [
   ['tarefa', 'task'],
 ]
 
-/** One word as wide as it needs to be; `marked` puts it dark on a pale label. */
 function wordLabel(text: string, marked = false) {
   const canvas = document.createElement('canvas')
   const ctx = canvas.getContext('2d')
@@ -230,7 +214,7 @@ function wordLabel(text: string, marked = false) {
       ctx.fill()
       ctx.fillStyle = '#11151a'
     }
-    // Resizing the canvas has cleared the font.
+    // mudar o tamanho do canvas reseta a fonte
     ctx.font = font
     ctx.textAlign = 'center'
     ctx.textBaseline = 'middle'
@@ -241,7 +225,6 @@ function wordLabel(text: string, marked = false) {
   return { map, aspect: canvas.width / canvas.height }
 }
 
-/** Rows of "bla bla bla"; now and then a real word lights up and drops to the bottom. */
 function chatter() {
   const ROWS = [0.6, 0.34, 0.08, -0.18]
   const PER_ROW = 5
@@ -271,11 +254,9 @@ function chatter() {
     euclideanModulo(slot * STEP + row * 0.21 - t * speed(row), SPAN) - SPAN / 2
 
   const update = (seconds: number) => {
-    // Starts with a word already noted, which is also what reduced motion shows.
     const t = seconds + 2.4
     const round = Math.floor(t / EVERY)
     const k = t - round * EVERY
-    // The word replaces whichever "bla" is just right of the middle when the round starts.
     const row = (round * 3 + 1) % ROWS.length
     let slot = 0
     for (let i = 1; i < PER_ROW; i++) {
@@ -293,7 +274,6 @@ function chatter() {
     const x = lerp(from, 0, pull)
     const y = lerp(ROWS[row], -0.56, pull)
     const size = lerp(HEIGHT, 0.32, pull) * (1 + 0.12 * Math.sin(spoken * Math.PI))
-    // First just said, then marked, then pulled down.
     const mark = smoothstep(k, 0.55, 0.85)
     for (const [part, opacity] of [[chosen.plain, spoken * (1 - mark)], [chosen.marked, mark * (1 - leave)]] as const) {
       part.sprite.visible = opacity > 0
@@ -306,9 +286,7 @@ function chatter() {
     for (const word of words) {
       const at = place(word.row, word.slot, t)
       const top = ROWS[word.row]
-      // Fade before reaching the ring.
       const edge = smoothstep(Math.sqrt(0.92 - top * top) - Math.abs(at), 0.1, 0.36)
-      // Make room for the word while it is still in this row.
       const near = word.row === row ? 1 - smoothstep(Math.abs(at - from), half + 0.1, half + 0.24) : 0
       const room = 1 - near * spoken * (1 - smoothstep(k, 1.3, 2))
       const voice = 0.5 + 0.2 * Math.sin(t * 5 - word.slot * 1.3 + word.row * 2.1)
@@ -321,20 +299,18 @@ function chatter() {
   return { group, update }
 }
 
-/** Where the eye looks: corner (0 is ahead), seconds to get there, seconds it stays. */
+// canto x, canto y, tempo indo, tempo parado
 const GLANCES = [
   [-1, 1, 0.14, 0.9],
   [-1, -1, 0.12, 0.6],
   [1, -1, 0.2, 0.9],
   [1, 1, 0.12, 0.7],
-  // Slowly back along the top, as if comparing the two files.
   [-1, 1, 1.4, 0.4],
   [1, -1, 0.18, 0.8],
   [0, 0, 0.14, 0.9],
 ].map(([x, y, move, stay]) => [x * LOOK[0], y * LOOK[1], move, stay])
 const ROUND = GLANCES.reduce((sum, [, , move, stay]) => sum + move + stay, 0)
 
-/** Quick jumps with pauses in between, the way an eye searches. Starts looking ahead. */
 function gaze(t: number) {
   let left = t % ROUND
   let from = GLANCES[GLANCES.length - 1]
@@ -350,7 +326,6 @@ function gaze(t: number) {
   return { x: from[0], y: from[1] }
 }
 
-/** A sheet of paper with the file name under it. */
 function fileLabel(name: string) {
   const canvas = document.createElement('canvas')
   canvas.width = 320
@@ -360,7 +335,6 @@ function fileLabel(name: string) {
     ctx.strokeStyle = ctx.fillStyle = '#fff'
     ctx.lineWidth = 6
     ctx.lineJoin = 'round'
-    // Page with a folded corner and lines of text.
     ctx.stroke(new Path2D('M118 8H178L202 32V122H118ZM178 8V32H202'))
     ctx.stroke(new Path2D('M134 52H186M134 70H172M134 88H186M134 106H160'))
     ctx.font = '700 54px ui-monospace, Consolas, monospace'
@@ -373,7 +347,6 @@ function fileLabel(name: string) {
   return texture
 }
 
-/** Log files floating around the eye. The one being looked at lights up. */
 function logFiles() {
   const group = new THREE.Group()
   const files = LOGS.map(([name, x, y]) => {
@@ -394,14 +367,12 @@ function logFiles() {
       material.opacity = 0.42 + 0.58 * seen
       const size = 0.44 * (1 + 0.16 * seen)
       sprite.scale.set(size * 1.6, size, 1)
-      // The lower ones sit closer so they clear the title when they swing to the front.
       sprite.position.set(x * 1.13, (y > 0 ? 1.08 : -0.84) + Math.sin(t * 1.2 + i * 1.7) * 0.03, 0)
     })
   return { group, update }
 }
 
 const builders: Record<string, (m: Materials) => Model> = {
-  /** A watching eye, searching through log files. */
   'soc-copilot': (m) => {
     const root = new THREE.Group()
     const lid = (k: number) => {
@@ -419,11 +390,9 @@ const builders: Record<string, (m: Materials) => Model> = {
     const eyeball = new THREE.Group()
     eyeball.add(ball(RADIUS, m.iron))
     root.add(eyeball)
-    /** Depth of the eyeball's surface at a distance from the middle of the iris. */
     const depth = (r: number) => Math.sqrt(RADIUS * RADIUS - r * r)
     const faces: THREE.Group[] = []
     const pupils: THREE.Object3D[] = []
-    // The same eye on both faces, so it reads from any side.
     for (let n = 0; n < 2; n++) {
       const face = new THREE.Group()
       face.rotation.order = 'YXZ'
@@ -456,14 +425,12 @@ const builders: Record<string, (m: Materials) => Model> = {
         const { x, y } = look
         logs.update(t, look)
         eyeball.position.set(x * 0.2, y * 0.05, 0)
-        // Both faces look towards the same point of the room, so it works from behind too.
         faces.forEach((face, i) => face.rotation.set(-y * 0.6, i ? Math.PI - x * 0.55 : x * 0.55, 0))
         pupils.forEach((p) => (p.rotation.y = t * 0.9))
       },
     }
   },
 
-  /** Layers of a packet, one inside the other, with its bytes pouring out. */
   'packet-scope': (m) => {
     const root = new THREE.Group()
     const outer = frame(new THREE.OctahedronGeometry(1.18), m.pale, m.steel, 0.042)
@@ -483,7 +450,6 @@ const builders: Record<string, (m: Materials) => Model> = {
     }
   },
 
-  /** Connected nodes around a core. */
   nexus: (m) => {
     const root = new THREE.Group()
     const shape = new THREE.IcosahedronGeometry(1.08)
@@ -516,7 +482,6 @@ const builders: Record<string, (m: Materials) => Model> = {
     }
   },
 
-  /** A reed diffuser giving off a scent of code. */
   'carolina-viapiana-loja-virtual': (m) => {
     const root = new THREE.Group()
     const turned = (points: [number, number][], material: THREE.Material) =>
@@ -545,7 +510,6 @@ const builders: Record<string, (m: Materials) => Model> = {
     const base = ring(0.64, 0.045, m.pale, V(0, -1.08))
     base.rotation.x = Math.PI / 2
     root.add(base)
-    // Smaller and lower than the other emblems, to leave room for the scent.
     root.scale.setScalar(0.7)
     root.position.y = -0.42
     const scent = codeScent()
@@ -554,7 +518,6 @@ const builders: Record<string, (m: Materials) => Model> = {
     return { root: whole, update: scent.update }
   },
 
-  /** A meeting: endless chatter, from which the words that matter are pulled out. */
   'meeting-copilot': (m) => {
     const root = new THREE.Group()
     root.add(ring(1.14, 0.06, m.pale), ring(1.0, 0.022, m.steel))
@@ -567,14 +530,13 @@ const builders: Record<string, (m: Materials) => Model> = {
     return {
       root,
       update: (t) => {
-        // The words keep facing the viewer while the ring turns around them.
+        // texto sempre de frente, só o anel gira
         talk.group.quaternion.copy(root.quaternion).invert()
         talk.update(t)
       },
     }
   },
 
-  /** An old key. */
   'kof-auth-api': (m) => {
     const root = new THREE.Group()
     const bow = V(0, 0.72)
@@ -645,7 +607,6 @@ function createStage() {
       since = performance.now()
       host.append(renderer.domElement)
     },
-    /** Draw one frame. Angles in degrees, as in the flat version. */
     draw(angle: number, tilt: number, time: number, still: boolean) {
       const canvas = renderer.domElement
       const size = canvas.clientWidth
@@ -669,7 +630,6 @@ function createStage() {
 }
 
 let stage: ReturnType<typeof createStage> | null = null
-/** Throws when WebGL is unavailable; the caller then keeps the flat drawing. */
 export function getStage() {
   stage ??= createStage()
   return stage

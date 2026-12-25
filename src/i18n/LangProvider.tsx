@@ -4,13 +4,13 @@ import { strings, type L, type Lang } from './strings'
 
 const STORAGE_KEY = 'lang'
 
-/** Saved choice first, then the browser language, then Portuguese. */
+// idioma salvo > idioma do navegador > pt
 function initialLang(): Lang {
   try {
     const saved = localStorage.getItem(STORAGE_KEY)
     if (saved === 'pt' || saved === 'en') return saved
   } catch {
-    // storage unavailable (private mode, blocked cookies): fall through
+    // ignora
   }
   const nav = typeof navigator !== 'undefined' ? navigator.language : 'pt'
   return nav.toLowerCase().startsWith('pt') ? 'pt' : 'en'
@@ -24,7 +24,7 @@ export default function LangProvider({ children }: { children: ReactNode }) {
     try {
       localStorage.setItem(STORAGE_KEY, next)
     } catch {
-      // not persisting is fine
+      // ignora
     }
   }, [])
 

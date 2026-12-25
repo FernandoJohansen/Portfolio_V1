@@ -1,10 +1,9 @@
-/* Height map maths for relief.ts, off the main thread so animations keep running. */
+// roda no worker pra não travar as animações
 
-/** Two box blurs per axis: close to a gaussian, in floating point so slopes stay smooth. */
 function blur(source: Float32Array, radius: number, size: number) {
   let from = source
   for (let pass = 0; pass < 4; pass++) {
-    // Writing transposed makes the next pass run along the other axis.
+    // grava transposto, a próxima passada pega o outro eixo
     const to = new Float32Array(from.length)
     for (let row = 0; row < size; row++) {
       const start = row * size

@@ -1,21 +1,17 @@
 import type { L } from '../i18n/strings'
 
 export interface Star {
-  /** Position inside the constellation, in percent. */
   x: number
   y: number
-  /** Stars without a name only complete the drawing. */
+  // sem nome = só completa o desenho
   name?: string
-  /** Project tags that count as using this skill. */
   tags?: string[]
-  /** Titles of projects that use it without listing it as a tag. */
   projects?: string[]
 }
 
 export interface Constellation {
   id: string
   name: L
-  /** Nebula colour behind the constellation, as "r g b". */
   glow: string
   stars: Star[]
   lines: [number, number][]
